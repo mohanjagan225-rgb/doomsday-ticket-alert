@@ -15,17 +15,4 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
         run: |
-          python - <<'PY'
-          import os
-          import urllib.request
-          import urllib.parse
-
-          url = "https://api.telegram.org/bot" + os.environ["BOT_TOKEN"] + "/sendMessage"
-          data = urllib.parse.urlencode({
-              "chat_id": os.environ["CHAT_ID"],
-              "text": "Doomsday alert system is running!"
-          }).encode()
-
-          req = urllib.request.Request(url, data=data)
-          print(urllib.request.urlopen(req).read().decode())
-          PY
+          python -c 'import os, urllib.request, urllib.parse; u="https://api.telegram.org/bot"+os.environ["BOT_TOKEN"]+"/sendMessage"; d=urllib.parse.urlencode({"chat_id":os.environ["CHAT_ID"],"text":"Doomsday alert system is running!"}).encode(); print(urllib.request.urlopen(urllib.request.Request(u,data=d)).read().decode())'
