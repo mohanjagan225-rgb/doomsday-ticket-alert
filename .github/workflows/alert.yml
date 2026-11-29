@@ -4,15 +4,39 @@ name: Doomsday Telegram Alert
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
 
 jobs:
-  telegram-test:
+  monitor:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Send Telegram test
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install requests beautifulsoup4
+
+      - name: Check Rakki Ambattur
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python monitor.py
+
+      - name: Save alert history
         run: |
-          python -c 'import os, urllib.request, urllib.parse; u="https://api.telegram.org/bot"+os.environ["BOT_TOKEN"]+"/sendMessage"; d=urllib.parse.urlencode({"chat_id":os.environ["CHAT_ID"],"text":"Doomsday alert system is running!"}).encode(); print(urllib.request.urlopen(urllib.request.Request(u,data=d)).read().decode())'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f .alerted ]; then git add .alerted; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Save Doomsday alert history"
+            git push
+          fi
